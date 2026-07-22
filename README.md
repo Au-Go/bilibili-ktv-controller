@@ -1,6 +1,7 @@
 # 🎤 Bilibili KTV Controller
 
 一个用于KTV场景的B站视频投屏点歌工具。用户可以通过手机浏览器发送B站链接，电脑端会自动显示透明浮窗并播放视频。
+本项目所有东西都是使用Claude code+xiaomi mimo-v2.5模型制作的，使用方法https://www.bilibili.com/video/BV1G9gy63EgV
 
 ## ✨ 功能特点
 
