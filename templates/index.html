@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bilibili KTV</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #7EC8C8 0%, #E8F4F8 50%, #F4D03F 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .logo {
+            text-align: center;
+            font-size: 56px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 6px;
+            font-size: 24px;
+            color: #2C3E50;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+        .tip {
+            background: linear-gradient(135deg, #F4D03F20 0%, #F4D03F10 100%);
+            border-left: 4px solid #F4D03F;
+            padding: 14px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            color: #666;
+            border-radius: 0 12px 12px 0;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #E8F4F8;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+            background: #F8FCFF;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #5BA4B5;
+            background: white;
+            box-shadow: 0 0 15px rgba(91,164,181,0.15);
+        }
+        textarea {
+            resize: none;
+            height: 90px;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #5BA4B5 0%, #7EC8C8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(91,164,181,0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(91,164,181,0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .success {
+            background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%) !important;
+            box-shadow: 0 4px 15px rgba(39,174,96,0.3) !important;
+        }
+        .hint {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 11px;
+            color: #95a5a6;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .nav a {
+            flex: 1;
+            padding: 10px;
+            background: #F0F8FF;
+            text-decoration: none;
+            color: #5BA4B5;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav a:hover {
+            background: #E8F4F8;
+        }
+        .nav a.active {
+            background: linear-gradient(135deg, #5BA4B5 0%, #7EC8C8 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">🌻</div>
+        <h1>Bilibili KTV</h1>
+        <p class="subtitle">发送B站链接 · 轻松点歌</p>
+
+        <div class="nav">
+            <a href="/" class="active">🎤 点歌</a>
+            <a href="/history">📜 记录</a>
+        </div>
+
+        <div class="tip">
+            💡 复制B站视频链接，粘贴到下方框内，点击发送即可点歌
+        </div>
+
+        <form action="/send" method="POST">
+            <label>你的昵称</label>
+            <input type="text" name="sender" id="senderInput" placeholder="请输入你的昵称" maxlength="20">
+
+            <label>B站链接</label>
+            <textarea name="message" id="messageInput" placeholder="粘贴B站分享链接...&#10;例如: https://b23.tv/xxxxx" required maxlength="2000"></textarea>
+
+            <button type="submit" class="btn" id="sendBtn">🎵 点歌</button>
+        </form>
+
+        <p class="hint">💡 Ctrl+Enter 快速发送 · 昵称会自动记住</p>
+    </div>
+
+    <script>
+        const senderInput = document.getElementById('senderInput');
+        const messageInput = document.getElementById('messageInput');
+        const btn = document.getElementById('sendBtn');
+
+        // 读取保存的昵称
+        const savedName = localStorage.getItem('ktv_sender_name');
+        if (savedName) {
+            senderInput.value = savedName;
+        }
+
+        // 保存昵称
+        senderInput.addEventListener('change', () => {
+            if (senderInput.value.trim()) {
+                localStorage.setItem('ktv_sender_name', senderInput.value.trim());
+            }
+        });
+
+        // Ctrl+Enter 发送
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                submitForm();
+            }
+        });
+
+        // 提交表单
+        function submitForm() {
+            if (!messageInput.value.trim()) return;
+
+            // 保存昵称
+            if (senderInput.value.trim()) {
+                localStorage.setItem('ktv_sender_name', senderInput.value.trim());
+            }
+
+            btn.textContent = '✅ 点歌成功';
+            btn.classList.add('success');
+            setTimeout(() => {
+                document.querySelector('form').submit();
+            }, 300);
+        }
+
+        // 按钮点击
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            submitForm();
+        });
+    </script>
+</body>
+</html>
